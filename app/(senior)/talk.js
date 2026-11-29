@@ -38,6 +38,7 @@ export default function TalkScreen() {
   const [editingSummary, setEditingSummary] = useState(false)
   const [summaryDraft, setSummaryDraft] = useState('')
   const [savedToast, setSavedToast] = useState(null)
+  const [saveError, setSaveError] = useState(null)
 
   const [recognitionSupported] = useState(() => speechRecognitionService.isSpeechRecognitionSupported())
   const [ttsSupported] = useState(() => textToSpeechService.isTTSSupported())
@@ -55,6 +56,14 @@ export default function TalkScreen() {
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollToEnd({ animated: true })
   }, [messages, confirming, reviewText])
+
+  // stop recognition + speech on unmount / exit
+  useEffect(() => {
+    return () => {
+      recognitionRef.current?.abort()
+      textToSpeechService.stop()
+    }
+  }, [])
 
   const pushMessage = (msg) => setMessages((m) => [...m, msg])
 
@@ -80,33 +89,52 @@ export default function TalkScreen() {
   }
 
   // ---- core: process a user utterance (recognized OR typed) ----
+  const processingRef = useRef(false)
   const handleUserUtterance = async (rawText) => {
     const text = (rawText || '').trim()
     if (!text) return
+    if (processingRef.current) return // prevent duplicate submissions
+    processingRef.current = true
     setPermissionError(null)
     setReviewText(null)
     setLiveText('')
-    setMicState('processing')
     pushMessage({ id: nextMsgId(), role: 'user', text, lang: language })
 
-    const result = conversationService.processUserMessage(convState, text, language, pendingObservation)
-    setConvState(result.state)
-    setPendingObservation(result.observation || null)
+    try {
+      setMicState('processing')
+      const result = conversationService.processUserMessage(convState, text, language, pendingObservation)
+      setConvState(result.state)
+      setPendingObservation(result.observation || null)
 
-    // assistant responds (responding state + TTS)
-    setMicState('responding')
-    pushMessage({ id: nextMsgId(), role: 'assistant', text: result.reply })
-    await speak(result.reply)
-    setMicState('idle')
+      // assistant responds (responding state + TTS); never stuck in processing
+      setMicState('responding')
+      pushMessage({ id: nextMsgId(), role: 'assistant', text: result.reply })
 
-    if (result.readyToConfirm) {
-      setConfirming(true)
-      setSummaryDraft(result.observation?.summary || '')
-      setEditingSummary(false)
+      if (result.readyToConfirm) {
+        setConfirming(true)
+        setSummaryDraft(result.observation?.summary || '')
+        setEditingSummary(false)
+      }
+
+      // speak independently; does not block resetting state
+      speak(result.reply)
+    } catch (_e) {
+      setPermissionError('error')
+    } finally {
+      setMicState('idle')
+      processingRef.current = false
     }
   }
 
   // ---- speech recognition ----
+  const listenTimerRef = useRef(null)
+  const stopListening = () => {
+    clearTimeout(listenTimerRef.current)
+    recognitionRef.current?.stop()
+    recognitionRef.current = null
+    setMicState('idle') // reset to idle; never stuck listening
+  }
+
   const startListening = async () => {
     if (micState !== 'idle' || confirming) return
     setPermissionError(null)
@@ -117,13 +145,25 @@ export default function TalkScreen() {
       return // text fallback remains available; do not pretend to listen
     }
 
+    // Do NOT speak over the user; stop any TTS before listening
+    await textToSpeechService.stop()
+    setSpeaking(false)
+
     setMicState('listening')
     setLiveText('')
+
+    // safety timeout for silence / no speech
+    if (listenTimerRef.current) clearTimeout(listenTimerRef.current)
+    listenTimerRef.current = setTimeout(() => {
+      stopListening()
+      setPermissionError('no-speech')
+    }, 15000)
 
     const controller = await speechRecognitionService.startRecognition({
       lang: language,
       onPartial: (t) => setLiveText(t),
       onFinal: (t) => {
+        clearTimeout(listenTimerRef.current)
         setMicState('idle')
         setLiveText('')
         if (t && t.trim()) {
@@ -133,20 +173,18 @@ export default function TalkScreen() {
         }
       },
       onError: (err) => {
-        setMicState('idle')
+        clearTimeout(listenTimerRef.current)
+        setMicState('idle') // never show fake listening on failure
         setLiveText('')
         setPermissionError(err.type || 'error')
       },
       onEnd: () => setMicState((s) => (s === 'listening' ? 'idle' : s)),
     })
     recognitionRef.current = controller
-    if (!controller) setMicState('idle')
-  }
-
-  const stopListening = () => {
-    recognitionRef.current?.stop()
-    recognitionRef.current = null
-    setMicState('idle')
+    if (!controller) {
+      clearTimeout(listenTimerRef.current)
+      setMicState('idle')
+    }
   }
 
   const handleMicPress = () => {
@@ -168,24 +206,47 @@ export default function TalkScreen() {
     handleUserUtterance(text)
   }
 
-  // ---- confirmation + save (only after explicit confirm) ----
-  const handleConfirmSave = () => {
+  // ---- confirmation + save (only after explicit confirm; success AFTER persistence) ----
+  const savingRef = useRef(false)
+  const handleConfirmSave = async () => {
     const summary = (summaryDraft || pendingObservation?.summary || '').trim()
-    if (!summary) return
-    const saved = healthService.saveConfirmedObservation(updateData, {
-      ...pendingObservation,
-      summary,
-      originalStatement: pendingObservation?.originalStatement || pendingObservation?.rawText || '',
-      language,
-    })
-    pushMessage({ id: nextMsgId(), role: 'assistant', text: conversationService.savedMessage(language) })
+    if (!summary || savingRef.current) return // prevent duplicate submissions
+    savingRef.current = true
+    setMicState('processing')
+    try {
+      // persist + verify BEFORE any success feedback
+      const { record } = await healthService.saveConfirmedObservation(updateData, {
+        ...pendingObservation,
+        summary,
+        originalStatement: pendingObservation?.originalStatement || pendingObservation?.rawText || '',
+        language,
+      })
+      setConfirming(false)
+      setPendingObservation(null)
+      setConvState(conversationService.CONVERSATION_STATES.SAVED)
+      const savedText = conversationService.savedMessage(language)
+      pushMessage({ id: nextMsgId(), role: 'assistant', text: savedText })
+      setSavedToast('Saved to your health memory')
+      speak(savedText)
+      setTimeout(() => setSavedToast(null), 3500)
+      return record
+    } catch (_e) {
+      // storage / persistence failure: honest error + recovery; never false success
+      setConvState(conversationService.CONVERSATION_STATES.CONFIRMING)
+      pushMessage({ id: nextMsgId(), role: 'assistant', text: "I couldn't save that just now. Please try again." })
+      setSaveError('Could not save. Please try again.')
+      setTimeout(() => setSaveError(null), 3500)
+      return null
+    } finally {
+      savingRef.current = false
+      setMicState('idle')
+    }
+  }
+
+  const handleContinueConversation = () => {
+    setConvState(conversationService.CONVERSATION_STATES.OPENING)
+    pushMessage({ id: nextMsgId(), role: 'assistant', text: conversationService.openingMessage(language) })
     setConfirming(false)
-    setConvState(conversationService.CONVERSATION_STATES.SAVED)
-    setPendingObservation(null)
-    setSavedToast('Saved to your health memory')
-    speak(conversationService.savedMessage(language))
-    setTimeout(() => setSavedToast(null), 3500)
-    return saved
   }
 
   const handleTryAgain = () => {
@@ -200,6 +261,7 @@ export default function TalkScreen() {
   }
 
   const handleEndConversation = async () => {
+    clearTimeout(listenTimerRef.current)
     stopListening()
     await stopSpeaking()
     setConfirming(false)
@@ -352,6 +414,10 @@ export default function TalkScreen() {
         ) : null}
 
         {savedToast ? <View style={styles.toast}><Text style={styles.toastText}>{savedToast}</Text></View> : null}
+        {saveError ? <View style={styles.notice}><Text style={styles.noticeText}>{saveError}</Text></View> : null}
+        {convState === conversationService.CONVERSATION_STATES.SAVED && !confirming ? (
+          <Button variant="secondary" fullWidth onPress={handleContinueConversation} style={styles.continueBtn}>Continue conversation</Button>
+        ) : null}
 
         {/* mic + TTS controls + text fallback */}
         <View style={styles.bottom}>
@@ -485,6 +551,7 @@ const styles = StyleSheet.create({
   confirmRow: { flexDirection: 'row', gap: SPACING.md },
   confirmSecondary: { flex: 1, minHeight: 48 },
   toast: { backgroundColor: COLORS.successLight, borderColor: COLORS.deepForest, borderWidth: 1, borderRadius: RADIUS.md, padding: SPACING.md, marginBottom: SPACING.sm },
+  continueBtn: { marginBottom: SPACING.sm, minHeight: 48 },
   toastText: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: TYPOGRAPHY.size.md, fontWeight: TYPOGRAPHY.weight.semibold, color: COLORS.deepForest, textAlign: 'center' },
   bottom: { paddingTop: SPACING.xs },
   micControls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACING.lg, marginBottom: SPACING.md },

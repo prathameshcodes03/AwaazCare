@@ -74,20 +74,17 @@ export function AuthProvider({ children }) {
   }, [])
 
   // update active senior workspace; `updater` receives current workspace
-  const updateData = useCallback((updater) => {
-    ;(async () => {
-      const db = await authService.loadAuthDB()
-      const sess = db.activeSession
-      const sid = authService.activeSeniorId(sess, db)
-      if (!sid) return
-      const current = db.seniors[sid] || null
-      const next = updater(current)
-      db.seniors[sid] = next
-      await authService.saveAuthDB(db)
-      setData(next)
-    })()
-    // optimistic immediate UI update for callers reading current `data`
-    return null
+  const updateData = useCallback(async (updater) => {
+    const db = await authService.loadAuthDB()
+    const sess = db.activeSession
+    const sid = authService.activeSeniorId(sess, db)
+    if (!sid) throw new Error('no active senior workspace')
+    const current = db.seniors[sid] || null
+    const next = updater(current)
+    db.seniors[sid] = next
+    await authService.saveAuthDB(db) // persists; rejects if it throws
+    setData(next)
+    return next // callers can await persistence
   }, [])
 
   const setPreference = useCallback((key, value) => {

@@ -27,7 +27,12 @@ export default function MicButton({ state = 'idle', onPress, size = 96 }) {
 
   return (
     <View style={styles.wrapper}>
-      <TouchableWithoutFeedback onPress={onPress} disabled={state === 'processing'}>
+      <TouchableWithoutFeedback
+        onPress={onPress}
+        disabled={state === 'processing'}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+      >
         <View style={[styles.container, { width: size, height: size }]}>
           {isListening ? (
             <Animated.View
