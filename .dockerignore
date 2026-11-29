@@ -1,0 +1,7 @@
+node_modules
+.git
+.expo
+web-build
+dist
+DS_Store
+*.log

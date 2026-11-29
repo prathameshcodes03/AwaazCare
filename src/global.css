@@ -1,0 +1,42 @@
+:root {
+  --font-display:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', Roboto,
+    'Helvetica Neue', Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji,
+    Segoe UI Symbol, Noto Color Emoji;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace;
+  --font-rounded: 'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif;
+  --font-serif: Georgia, 'Times New Roman', serif;
+
+  /* AwaazCare approved palette */
+  --color-deep-forest: #315B4C;
+  --color-warm-ivory: #F7F5EF;
+  --color-soft-sage: #DCE7DC;
+  --color-muted-terracotta: #C58B70;
+  --color-warm-white: #FFFFFF;
+  --color-charcoal: #292D2A;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue',
+    Helvetica, Arial, sans-serif;
+  background-color: #F7F5EF;
+  color: #292D2A;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* smooth transitions on interactive elements */
+a,
+button {
+  transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}

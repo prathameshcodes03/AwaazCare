@@ -209,3 +209,17 @@ Built with  for the **Scaler × Wispr Flow Hackathon**.
 **AwaazCare — Your family's shared health memory.**
 
 *Our impact is not about replacing doctors or family caregivers. It is about helping families care better, together.*
+
+## Authentication (local prototype)
+
+AwaazCare has exactly two roles: **Senior Citizen** and **Family / Monitoring**. No admin role exists.
+
+**Real registration + login** (no hardcoded dummy credentials):
+
+- **Register** (`/signup`): full name, email, password (min 8 chars), confirm password, role. Gmail `@gmail.com` accepted; email format validated; emails are trimmed + lower-cased; duplicate emails rejected; role required. No admin.
+- **Log in** (`/login`): your own email + password; correct credentials route to the role-specific home. **Password show/hide (Eye / EyeOff).**
+- **Passwords are hashed** (salted SHA-256 via `expo-crypto`), never stored in plain text. **Local prototype authentication** — not production-grade account security. No API keys or backend secret. Modular `src/services/authService.js` can be swapped for **Supabase Auth** / another provider.
+- **Persistence:** accounts, session, and per-senior health data stored locally (**AsyncStorage on native**, **localStorage on web**); session restored after refresh/restart; **Sign Out clears only the active session — saved data is preserved.**
+- **Data isolation:** each senior has an isolated workspace; Family / Monitoring accounts are **linked to one senior** and only access that senior's shared records; no cross-user leakage.
+
+For automated testing, register any account via the UI or `authService.register(...)`. There is no built-in dummy login.
