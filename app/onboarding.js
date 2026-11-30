@@ -15,6 +15,7 @@ export default function OnboardingScreen() {
     router.replace('/login')
   }
 
+
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
@@ -25,8 +26,7 @@ export default function OnboardingScreen() {
         <Text style={styles.eyebrow}>Welcome</Text>
         <Text style={styles.title}>Your family&#39;s shared health memory</Text>
         <Text style={styles.body}>
-          A calm, voice-first place for seniors to share how they&#39;re feeling in Marathi, Hindi or
-          English — and for their family to stay connected and care together.
+          A calm, voice-first place for seniors to share how they&#39;re feeling in English — and for their family to stay connected and care together.
         </Text>
 
         <View style={styles.points}>

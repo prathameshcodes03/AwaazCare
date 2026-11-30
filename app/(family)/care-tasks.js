@@ -6,6 +6,7 @@ import Card from '../../src/components/ui/Card'
 import Button from '../../src/components/ui/Button'
 import Chip from '../../src/components/ui/Chip'
 import PageHeader from '../../src/components/layout/PageHeader'
+import { addCareTask, createCareTask, setCareTaskStatus, pendingTasks, completedTasks } from '../../src/services/careTaskService'
 import { COLORS, SPACING, RADIUS, TYPOGRAPHY } from '../../src/theme'
 
 export default function CareTasksScreen() {
@@ -14,38 +15,34 @@ export default function CareTasksScreen() {
   const members = data?.familyMembers || []
   const tasks = data?.careTasks || []
 
-  const pending = tasks.filter((t) => t.status !== 'done')
-  const completed = tasks.filter((t) => t.status === 'done')
+  const pending = pendingTasks(tasks)
+  const completed = completedTasks(tasks)
 
   const [modalVisible, setModalVisible] = useState(false)
   const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
   const [assignedTo, setAssignedTo] = useState(members[0]?.name || 'Family')
   const [due, setDue] = useState('')
 
   const toggleComplete = (id) => {
-    updateData((current) => ({
-      ...current,
-      careTasks: current.careTasks.map((t) =>
-        t.id === id ? { ...t, status: t.status === 'done' ? 'pending' : 'done' } : t
-      ),
-    }))
+    updateData((current) => {
+      const t = (current?.careTasks || []).find((x) => x.id === id)
+      return setCareTaskStatus(current, id, t?.status === 'done' ? 'pending' : 'done')
+    })
   }
 
   const addTask = () => {
     if (!title.trim()) return
-    const newTask = {
-      id: `task-${Date.now()}`,
+    const newTask = createCareTask({
       title: title.trim(),
+      description: description.trim(),
       assignedTo,
       due: due.trim() || 'Unscheduled',
-      status: 'pending',
       relatedTo: `Shared care for ${seniorName}`,
-    }
-    updateData((current) => ({
-      ...current,
-      careTasks: [...(current?.careTasks || []), newTask],
-    }))
+    })
+    updateData((current) => addCareTask(current, newTask))
     setTitle('')
+    setDescription('')
     setDue('')
     setModalVisible(false)
   }
@@ -109,6 +106,9 @@ export default function CareTasksScreen() {
               onChangeText={setTitle}
             />
 
+            <Text style={styles.fieldLabel}>Description (optional)</Text>
+            <TextInput style={[styles.input, styles.descInput]} placeholder="Add details…" placeholderTextColor={COLORS.textMuted} value={description} onChangeText={setDescription} multiline />
+
             <Text style={styles.fieldLabel}>Assign to</Text>
             <View style={styles.assignRow}>
               {members.map((m) => (
@@ -163,6 +163,7 @@ const styles = StyleSheet.create({
   modalBackdrop: { flex: 1, backgroundColor: COLORS.overlay, alignItems: 'center', justifyContent: 'center', padding: SPACING.lg },
   modalCard: { backgroundColor: COLORS.warmWhite, borderRadius: RADIUS.xl, padding: SPACING.xl, width: '100%', maxWidth: 460, ...{ shadowColor: '#000', shadowOffset: { width: 0, height: 12 }, shadowOpacity: 0.2, shadowRadius: 24, elevation: 12 } },
   modalTitle: { fontFamily: TYPOGRAPHY.fontFamilyDisplay, fontSize: TYPOGRAPHY.size.xl, fontWeight: TYPOGRAPHY.weight.bold, color: COLORS.charcoal, marginBottom: SPACING.lg },
+  descInput: { minHeight: 60, textAlignVertical: 'top' },
   fieldLabel: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: TYPOGRAPHY.size.sm, fontWeight: TYPOGRAPHY.weight.semibold, color: COLORS.charcoalSoft, marginBottom: SPACING.xs },
   input: { backgroundColor: COLORS.warmWhite, borderRadius: RADIUS.md, borderWidth: 1, borderColor: COLORS.softSage, padding: SPACING.md, fontFamily: TYPOGRAPHY.fontFamily, fontSize: TYPOGRAPHY.size.md, color: COLORS.charcoal, marginBottom: SPACING.md },
   assignRow: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.xs, marginBottom: SPACING.md },

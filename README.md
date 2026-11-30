@@ -1,225 +1,126 @@
-# AwaazCare 
-### Your Family's Shared Health Memory
+# AwaazCare
 
-**A multilingual, voice-first healthcare coordination platform designed to help senior citizens and their families stay connected, informed and organised.**
+### Your family's shared health memory.
 
-AwaazCare is a healthcare accessibility prototype built for the **Scaler × Wispr Flow Hackathon**. It aims to make everyday healthcare communication easier for senior citizens through natural voice interactions and shared family health information.
+AwaazCare is a **voice-first family healthcare coordination prototype** for **senior citizens** and **their authorised family**, built with **React Native + Expo**. It helps seniors share how they're feeling simply (by voice or text), keeps a personal health memory, and lets family see shared updates and coordinate care — with **confirmation before anything is saved**.
 
----
+> **Language scope (this prototype version):** **Current prototype supports English only. Hindi and Marathi support are not included in this prototype version. Multilingual support can be added in a future release.** Speech recognition + TTS use **English (`en-IN`)**; conversation is English.
 
-##  The Problem
-
-Many senior citizens struggle with complicated digital healthcare applications. At the same time, their children and caregivers may live separately, making it difficult to keep track of everyday health updates, medicines, appointments and follow-up responsibilities.
-
-Important information often gets scattered across phone calls, WhatsApp messages, handwritten notes and individual memories.
-
-**AwaazCare brings these details together in one accessible platform.**
-
-##  Our Solution
-
-AwaazCare enables senior citizens to communicate naturally in their preferred language, including Marathi, Hindi and English.
-
-It transforms everyday conversations into structured health observations, maintains a personal health timeline and helps authorised family members coordinate healthcare responsibilities.
-
-Our goal is simple: make technology easier for seniors while helping families care better, together.
-
-##  Key Features
-
-###  Voice-First AI Assistant
-- Natural voice-based health check-ins.
-- Designed for Marathi, Hindi and English.
-- Understands everyday expressions and mixed-language conversations.
-- Converts conversations into structured health observations.
-
-###  Personal Health Memory
-- Maintains a timeline of reported health updates.
-- Helps families review previous observations.
-- Organises symptoms and everyday health information.
-
-###  Family Care Circle
-- Shared family health updates.
-- Follow-up task coordination.
-- Appointment and care activity management.
-- Consent-based information sharing.
-
-###  Medicine Management
-- Organised medicine schedules.
-- Medicine confirmation and reminders.
-- Accessible medicine information.
-
-###  Doctor Visit Pack
-- Structured summaries of reported symptoms.
-- Organised medication information.
-- Previous instructions and questions for doctor visits.
-
-###  Family Voice Bridge
-- Helps family members communicate across language differences.
-- Demonstrates multilingual voice-message translation.
-- Makes communication more accessible for seniors.
-
-###  Emergency Assistance
-- Easily accessible emergency assistance interface.
-- Designed to help seniors reach their trusted contacts.
+**Prototype scope.** This is a hackathon prototype, not a medical device. It does **not** diagnose, replace a doctor, or change medication. **No production backend, no mandatory API keys, no paid services, no cloud sync.** Voice, emergency and translation features are honest about what is simulated. See [Privacy & safety](#privacy-and-safety-limitations) and [Prototype limitations](#prototype-limitations).
 
 ---
 
-##  Who Is It For?
+## 1. Project introduction
 
-| Users | How AwaazCare Helps |
-|---|---|
-| Senior citizens (60+) | Easier healthcare interaction through voice |
-| Children and family members | Stay informed about relevant updates |
-| Caregivers | Coordinate follow-ups and appointments |
+**AwaazCare — Your family's shared health memory.** Seniors often manage health information across paper notes, phone calls, messages and appointments; families living apart can't easily see daily updates. AwaazCare lowers the digital burden: speak naturally in **English**, review + confirm what was heard, keep a shared timeline, track medicines/appointments, and coordinate follow-up tasks with authorised family.
 
-Our initial pilot ambition is to evaluate the experience with approximately 20–30 senior citizens and their families.
+## 2. Problem statement
+Health information is **fragmented**; seniors struggle with dense forms; families can't stay informed; follow-ups are easily missed. Voice + shared memory reduces burden **without forcing clinical accuracy or removing senior control.**
 
-##  Technology Stack
+## 3. Proposed solution
+A **voice-first, two-role, local-first** app:
+**Speak → Understand → Confirm → Save → Family sees.** Real speech-to-text where supported + honest fallback; **local rule-based** conversation; **explicit confirmation before saving**; **no unconfirmed health data**; **no diagnosis**; **no dosage changes.**
 
-| Technology | Purpose |
-|---|---|
-| React Native | Mobile application interface |
-| Expo | Development and cross-platform support |
-| JavaScript (JSX) | Application development |
-| Python / FastAPI | Planned backend architecture |
-| Supabase | Planned authentication and database |
-| Gemini API | Planned AI conversation and information extraction |
-| Bhashini / Whisper | Planned multilingual speech processing |
-| Docker | Reproducible application environment |
+## 4. Target users
+- **Senior citizens (60+)** — simple, accessible, voice-first.
+- **Family / Monitoring** — adult children, caregivers (authorised); shared updates + care coordination.
 
-*Note: Technologies described as planned are part of the intended architecture, not necessarily active integrations in this prototype.*
+## 5. Key differentiating features
+- **Voice-first check-in** in **English** with honest capability detection + **text fallback**; **simulated clearly labeled where needed.**
+- **Confirmation-before-save** + structured observation extraction; **original message preserved.**
+- **Safe intent handling:** negative symptoms are **never** treated as positive; no diagnosis; no dosage changes.
+- **Personal Health Memory:** chronological, searchable, confirmed timeline.
+- **Family Care Circle:** **two roles only**; **authorised linked senior**; shared **care tasks**; **senior↔family** shared status.
+- **Medicines + appointments + emergency** (simulated emergency, honest).
+- **Accessible, responsive, premium** UI; **local persistence**; **no key / no backend**; **Docker web.**
 
-##  Project Architecture
+## 6. Actual implemented functionality
+**Senior Citizen** (`app/(senior)/`): registration/login; home; **Talk to AwaazCare**; Health History; Medicines (+taken); Appointments; Family; **Care Tasks**; Emergency (simulated); sign-out.
+**Family / Monitoring** (`app/(family)/`): registration/login; Dashboard; Health Timeline; Medicines; Appointments; **Care Tasks**; **Family Voice Bridge** (simulated translation); Senior Profile; sign-out.
+**Auth** (`src/services/authService.js`): unique email, **salted SHA-256 hash**, two roles, session restoration, **logout clears session only**; **per-senior isolation + family linked senior**. 
+**Voice** (`src/services/`): `speechRecognitionService`, `textToSpeechService`, `conversationService`, `healthService`, `voiceService`, `careTaskService`.
+**Storage** (`src/storage.js`): **AsyncStorage (native)** + **localStorage (web)** + file fallback; single shared local store; **no `.env`, no secrets.**
+**UI:** `src/components/{ui,layout,brand}`, `src/theme`, `src/navigation`, `AwaazCareLogo`, responsive, safe-area, 5-tab bottom nav + desktop sidebar.
+**Navigation:** `expo-router`; two roles; role guards; **no Admin**.
 
-```text
-Senior Citizen
-      |
-      v
-AwaazCare Interface
-      |
-      v
-Voice Conversation
-      |
-      v
-Speech Recognition
-      |
-      v
-AI Information Extraction
-      |
-      v
-User Confirmation
-      |
-      v
-Personal Health Memory
-      |
-      v
-Authorised Family Dashboard
+### NOT implemented (do not read as built)
+**Doctor Visit Pack — planned only.** Family Voice Bridge translation **simulated**. Emergency **simulated**. **No** scheduled push notifications. **No** real-time/multi-device sync. **No** clinical validation. No real Gemini/Bhashini/Whisper/Supabase/FastAPI.
+
+## 7. Technology stack
+React Native · Expo SDK 58 · React Native 0.88 · JavaScript/JSX · expo-router · expo-speech-recognition (+ Android `SpeechRecognizer`, custom **dev build**) · **expo-dev-client** · expo-speech · Web Speech API (browser, where supported) · **AsyncStorage** (+web `localStorage`, file fallback) · expo-crypto · expo-file-system · lucide-react-native + react-native-svg · Docker Compose. **No mandatory backend; no mandatory API keys; no paid services.**
+
+## 8. Architecture overview
 ```
-
-The architecture is designed around user confirmation, consent and controlled sharing of health information.
-
-##  Getting Started
-
-### Prerequisites
-
-- Node.js (LTS recommended)
-- npm
-- Docker Desktop
-- Git
-
-### 1. Clone the repository
-
-```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd AwaazCare
+app/ (expo-router)
+  index / onboarding / login / signup / +not-found
+  (senior)/  home talk health-history medicines appointments family care-tasks emergency
+  (family)/  dashboard health-timeline medicines appointments voice-bridge care-tasks senior-profile family
+src/
+  services/  authService conversationService healthService careTaskService
+             speechRecognitionService textToSpeechService voiceService
+  storage.js (AsyncStorage/web/file)   contexts/AuthContext.js
+  components/{ui,layout,brand}  theme  navigation  utils  data
+server.js (web static + SPA fallback, port 3000)   Dockerfile   docker-compose.yml
 ```
+**Voice is modular:** provider-agnostic `speechRecognitionService` + `textToSpeechService`; `conversationService` separate; `healthService` saves confirmed only; **no unconfirmed saving**; safe intent; **`expo-speech` TTS preserved.**
 
-### 2. Install dependencies
+**Speech recognition reality:**
+- **Web:** browser `SpeechRecognition`/`webkitSpeechRecognition` where supported; mic permission; no key; **unsupported→honest + text input.**
+- **Native Android/iOS:** `expo-speech-recognition`; **`RECORD_AUDIO`**; `expo-speech-recognition` plugin; **custom Expo development build** (`expo-dev-client`; `npx expo prebuild` + `npx expo run:android`); **not Expo Go**; **not verified on hardware in this prototype.**
+- **Unsupported / no mic / no permission / no-speech:** honest + **text fallback**; **never fake listening**; **not silently switching language.**
+**TTS:** `expo-speech`; replay/stop; **English voice where device voice exists**; **text always shown**; not speaking over mic. **No claim guaranteed voice.**
 
+## 9. Setup instructions
 ```bash
+git clone https://github.com/prathameshcodes03/AwaazCare.git && cd AwaazCare
 npm install
+npx expo start            # then: web / iOS / Android
+npx expo start --web      # browser
 ```
+- **No `.env`, no API keys, no backend.** `npm run lint`, `npx expo-doctor`, `npx expo install --check`, `npx expo export -p web`. Scripts: `npm start`, `npm run android`, `npm run ios`, `npm run web`, `npm run lint`, `npm test`, `npm run reset-project`.
+- **Expo Go vs custom dev build:** plain Expo Go can run the app, but **native speech recognition (`expo-speech-recognition`) is NOT in Expo Go**; you need a **custom Expo development build**. `expo-speech` TTS works in both.
+- **Android real speech (English-only, `en-IN`):**
+  ```bash
+  npx expo install expo-dev-client
+  npx expo install expo-speech-recognition
+  npx expo prebuild -p android --clean     # verify android/app/src/main/AndroidManifest.xml RECORD_AUDIO + <queries>android.speech.RecognitionService
+  npx expo run:android                     # custom dev build on connected device
+  npx expo start --dev-client              # Metro; NOT Expo Go
+  ```
+  (`npm run android` = `expo run:android`.) **`RECORD_AUDIO` permission; grant mic; `en-IN`.** **Not verified on physical hardware here; do not claim hardware-tested until actually tested on a device.**
+- `npm run reset-project` — **safe**: clears generated caches only; no source/data loss. `npm test` — lightweight logic tests.
 
-### 3. Start the development server
-
+## 10. Docker Compose instructions
 ```bash
-npx expo start
+docker compose up --build        # one command
+# open http://localhost:3000
 ```
+`Dockerfile` (node20-alpine, `npm ci`, `npx expo export -p web`, static `server.js`), `docker-compose.yml` `ports 3000:3000`, `PORT=3000`, `.dockerignore`. **No `.env`, no secrets, no backend.** SPA fallback; `0.0.0.0`. `npm run web` for non-Docker browser.
+> **Docker was not executed in the build environment; verify locally.** No secret required.
 
-### 4. Run the web prototype
+## 11. Demo credentials
+**Local prototype authentication; NOT production security.** Register any account. **No hardcoded dummy login.** (Earlier dummy credentials removed.) To demo without registering, register a Senior + Family on the same device; linked family shares the senior's data. _(No seeded demo accounts.)_
 
-```bash
-npx expo start --web
-```
+## 12. Privacy and safety limitations
+- **Local-only**; data on device; **not synchronised across devices**; **not production-grade security.**
+- Passwords **salted-hashed** (not plaintext); honest labeling; **not** Supabase/production auth yet; no real consent flow.
+- **Not a medical device; no diagnosis; no dosage changes; user-reported ≠ verified clinical fact; confirmation required; original preserved.**
+- **Simulated:** Family Voice Bridge translation; emergency workflow; native reminder. **Real speech recognition** only where supported + permitted; **TTS only where device voice exists.**
+- **Emergency is simulated;** call real emergency services (**112** in India); a tap-to-dial control (if present) is user-initiated, **never silently placing a call.**
 
-### 5. Run using Docker
+## 13. Prototype limitations
+No production backend; no multi-device sync; no production auth; **no clinical validation**; local rule-based conversation (not LLM); **not LLM/AI**; simulated Voice Bridge translation; simulated emergency; no scheduled push notifications; **no verified native hardware test**; TTS/recognition depends on OS; no automated e2e; **Doctor Visit Pack planned**; responsive verified programmatically.
 
-Make sure Docker Desktop is running.
+## 14. Future roadmap (NOT built)
+Supabase/FastAPI + production auth + **multi-device sync**; real multilingual voice translation; stronger clinical safety + review; real emergency contacting; notifications; **Doctor Visit Pack**; automated e2e; etc. **No Admin role.**
 
-```bash
-docker compose up --build
-```
+## 15. YouTube demonstration link
+**Placeholder:** `https://youtu.be/…` _(public or unlisted, ≤ 3 min; to be added. Not claiming a video exists.)_ See [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
 
-Open the configured application port in your browser:
+## 16. Pitch deck reference
+**[`docs/PITCH_DECK.md`](docs/PITCH_DECK.md)** + **[`docs/PITCH_DECK.pdf`](docs/PITCH_DECK.pdf)** (if generated in this environment). No invented traction/partnerships; estimates labeled; sources for external market figures.
 
-```text
-http://localhost:3000
-```
+---
 
-Refer to the Docker configuration and project setup instructions for the actual port and available scripts.
-
-##  Privacy and Healthcare Safety
-
-AwaazCare is designed with the following principles:
-
-- User consent before sharing health information.
-- Confirmation of important extracted information.
-- No autonomous medical diagnosis.
-- No independent modification of medication instructions.
-- Controlled access for authorised family members.
-- Health observations are not a replacement for professional medical advice.
-
-##  Prototype Scope
-
-This project is a working hackathon prototype, not a production healthcare product.
-
-Some features may use simulated conversations, sample health records and demonstration data. Real speech recognition, AI integrations, backend services and notifications will depend on implementation and available API credentials.
-
-Our focus in this round is to demonstrate the core user experience, accessibility, product concept and technical feasibility.
-
-##  Future Roadmap
-
-- Expand support for regional Indian languages.
-- Integrate reliable multilingual speech recognition and text-to-speech.
-- Build secure family accounts and real-time synchronisation.
-- Improve personalised health-history insights.
-- Integrate prescription extraction with user verification.
-- Conduct usability testing with senior citizens and caregivers.
-- Develop a production-ready mobile application.
-
-##  Demo
-
-**YouTube Demo:** Coming soon.
-
-**Live Prototype:** Coming soon.
-
-##  Team Bug Smashers
-
-Built with  for the **Scaler × Wispr Flow Hackathon**.
-
-**AwaazCare — Your family's shared health memory.**
-
-*Our impact is not about replacing doctors or family caregivers. It is about helping families care better, together.*
-
-## Authentication (local prototype)
-
-AwaazCare has exactly two roles: **Senior Citizen** and **Family / Monitoring**. No admin role exists.
-
-**Real registration + login** (no hardcoded dummy credentials):
-
-- **Register** (`/signup`): full name, email, password (min 8 chars), confirm password, role. Gmail `@gmail.com` accepted; email format validated; emails are trimmed + lower-cased; duplicate emails rejected; role required. No admin.
-- **Log in** (`/login`): your own email + password; correct credentials route to the role-specific home. **Password show/hide (Eye / EyeOff).**
-- **Passwords are hashed** (salted SHA-256 via `expo-crypto`), never stored in plain text. **Local prototype authentication** — not production-grade account security. No API keys or backend secret. Modular `src/services/authService.js` can be swapped for **Supabase Auth** / another provider.
-- **Persistence:** accounts, session, and per-senior health data stored locally (**AsyncStorage on native**, **localStorage on web**); session restored after refresh/restart; **Sign Out clears only the active session — saved data is preserved.**
-- **Data isolation:** each senior has an isolated workspace; Family / Monitoring accounts are **linked to one senior** and only access that senior's shared records; no cross-user leakage.
-
-For automated testing, register any account via the UI or `authService.register(...)`. There is no built-in dummy login.
+### Honesty note
+Features are **implemented / simulated / planned**, never conflated. Verified where stated; **not claiming tests not run.**

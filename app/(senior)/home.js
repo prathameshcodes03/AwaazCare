@@ -63,7 +63,7 @@ export default function SeniorHome() {
         <Text style={styles.heroEyebrow}>Voice-first check-in</Text>
         <Text style={styles.heroTitle}>Talk to AwaazCare</Text>
         <Text style={styles.heroBody}>
-          Speak in Marathi, Hindi or English. We&#39;ll listen, then read back what we
+          Speak naturally in English. We&#39;ll listen, then read back what we
           heard before saving anything.
         </Text>
         <Button

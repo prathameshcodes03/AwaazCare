@@ -60,7 +60,7 @@ const POSITIVE_PHRASES = [
   'feeling better','feel better','feeling good','feel good','feeling great','feel great',
   'feeling fine','feel fine','feeling well','feel well','feeling okay','feel okay','feeling ok','feel ok',
   'am well','i am well',"i'm well",'is well','are well','recovered','recovering','improved','much better',
-  'doing better','getting better','back to normal','all good','feeling strong','feeling normal',
+  'doing better','getting better','back to normal','all good','feeling strong','feeling normal','is gone','gone away','went away','no longer','resolved','no headache','no pain','no fever','pain is gone','headache is gone','no symptoms','symptom is gone','symptoms are gone',
   'no problems','no issue','everything is fine','everything is good','things are good',
   // multilingual
   'बेहतर','अच्छा लग','अच्छा महसूस','ठीक आहे','ठीक लाग','चांगले','छान','नीट','आराम',
@@ -71,15 +71,18 @@ function isPositiveWellbeing(text) {
   const hasPositive = POSITIVE_PHRASES.some((p) => t.includes(p))
   if (!hasPositive) return false
   if (isNegated(t)) return false                       // "not good", "don't feel good", "not feeling well"
-  if (SYMPTOM_WORDS.some((w) => kwMatch(t, w))) return false // no symptom present
+  if (!isResolved(t) && SYMPTOM_WORDS.some((w) => kwMatch(t, w))) return false // no active symptom present
   if (isNegativeHealth(t)) return false
   return true
 }
 
+function isResolved(text) { const t=(text||'').toLowerCase(); return /\b(is gone|gone away|went away|no longer|resolved|cleared|settled|stopped|not .*anymore|isn'?t .*anymore|no .*anymore|no longer.*|back to normal|all better|feeling better|getting better)\b/.test(t) }
+
 function isNegativeHealth(text) {
   const t = (text || '').toLowerCase()
+  if (isResolved(t)) return false // e.g. "my headache is gone"
   // explicit negative patterns
-  if (SYMPTOM_WORDS.some((w) => kwMatch(t, w))) return true
+  if (!isResolved(t) && SYMPTOM_WORDS.some((w) => kwMatch(t, w))) return true
   if (/\b(not well|not good|not fine|not okay|not ok|unwell|sick|ill|under the weather|bad)\b/.test(t)) return true
   if (/\bnot feeling (well|good|fine|okay|ok)\b/.test(t)) return true
   if (isNegated(t) && /\b(well|good|fine|okay|ok|better|strong)\b/.test(t)) return true // "not well", "don't feel good"
@@ -167,7 +170,7 @@ function detectSince(text) {
 // ---------------- responses ----------------
 const RESPONSES = {
   en: {
-    opening: "I'm listening. How have you been feeling? You can tell me in English, Hindi or Marathi.",
+    opening: "I'm listening. How have you been feeling? You can speak naturally in English.",
     sleepDetail: 'I’m sorry to hear that. Was it difficult to fall asleep, or did you wake up frequently?',
     recordSleep: (n) => `Thank you for sharing. I'll record that you woke up ${n} time${n === 1 ? '' : 's'} during the night. Would you like to add anything else?`,
     recordSleepGeneric: 'Thank you for sharing about your sleep. Would you like to add anything else?',
@@ -237,7 +240,7 @@ const RESPONSES = {
   },
 }
 
-function resp(lang) { return RESPONSES[lang] || RESPONSES.en }
+function resp() { return RESPONSES.en } // current prototype is English-only
 
 // ---------------- observation extraction ----------------
 export function extractObservation(text, lang = 'en') {
@@ -275,11 +278,11 @@ function categoryLabel(cat) {
 }
 
 // ---------------- conversation state machine ----------------
-export function openingMessage(lang) { return resp(lang).opening }
+export function openingMessage() { return resp().opening }
 
 export function processUserMessage(state, rawText, lang, currentObservation = null) {
   const text = (rawText || '').trim()
-  const r = resp(lang)
+  const r = resp()
 
   // ---------- OPENING ----------
   if (state === CONVERSATION_STATES.OPENING) {
@@ -391,4 +394,4 @@ function detectNo(text) {
   return /(^|\b)(no|nope|nothing|no nothing|nothing else|नाही|नहीं|नको|नाहि|बस|that's it|thats it|done|ok|okay|ठीक आहे|बस तेवढे)(\b|$)/i.test(t) || t === ''
 }
 
-export function savedMessage(lang) { return resp(lang).saved }
+export function savedMessage() { return resp().saved }

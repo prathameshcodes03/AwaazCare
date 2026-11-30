@@ -24,13 +24,13 @@ const nextMsgId = () => `msg-${Date.now()}-${msgCounter++}`
 const ASSISTANT_NAME = 'AwaazCare'
 
 export default function TalkScreen() {
-  const { data, updateData, setPreference } = useAuth()
+  const { updateData } = useAuth()
   const router = useRouter()
   const { width } = useWindowDimensions()
   const scrollRef = useRef(null)
   const recognitionRef = useRef(null)
 
-  const [language, setLanguage] = useState(data?.preferences?.language || data?.seniorProfile?.preferredLanguage || 'mr')
+  const language = 'en' // current prototype is English-only
   const [micState, setMicState] = useState('idle') // idle | listening | processing | responding
   const [convState, setConvState] = useState(conversationService.CONVERSATION_STATES.OPENING)
   const [pendingObservation, setPendingObservation] = useState(null)
@@ -50,7 +50,7 @@ export default function TalkScreen() {
   const [lastAssistantText, setLastAssistantText] = useState('')
 
   const [messages, setMessages] = useState([
-    { id: nextMsgId(), role: 'assistant', text: conversationService.openingMessage(data?.preferences?.language || data?.seniorProfile?.preferredLanguage || 'mr') },
+    { id: nextMsgId(), role: 'assistant', text: conversationService.openingMessage('en') },
   ])
 
   useEffect(() => {
@@ -270,11 +270,6 @@ export default function TalkScreen() {
     pushMessage({ id: nextMsgId(), role: 'assistant', text: 'Conversation ended. Tap the microphone any time to start again.' })
   }
 
-  const setLang = (code) => {
-    setLanguage(code)
-    setPreference('language', code)
-  }
-
   const currentLang = LANGUAGES.find((l) => l.code === language) || LANGUAGES[2]
   const micDisabled = micState === 'processing' || micState === 'responding'
 
@@ -300,24 +295,6 @@ export default function TalkScreen() {
               </Pressable>
             ) : null}
             <SignOutButton />
-          </View>
-        </View>
-
-        {/* language */}
-        <View style={styles.langBar}>
-          <Text style={styles.langLabel}>Speaking in</Text>
-          <View style={styles.langSwitch}>
-            {LANGUAGES.map((lang) => (
-              <Pressable
-                key={lang.code}
-                onPress={() => setLang(lang.code)}
-                style={[styles.langOption, language === lang.code && styles.langOptionActive]}
-                accessibilityRole="button"
-                accessibilityLabel={lang.english}
-              >
-                <Text style={[styles.langOptionText, language === lang.code && styles.langOptionTextActive]}>{lang.label}</Text>
-              </Pressable>
-            ))}
           </View>
         </View>
 

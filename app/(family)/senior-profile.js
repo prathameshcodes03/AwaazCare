@@ -39,7 +39,7 @@ export default function SeniorProfileScreen() {
 
       <Card padding={SPACING.lg} style={styles.section}>
         <Text style={styles.sectionTitle}>Personal</Text>
-        <Field label="Preferred language" value={LANGUAGE_LABELS[senior.preferredLanguage] || 'Marathi'} />
+        <Field label="Preferred language" value={LANGUAGE_LABELS[senior.preferredLanguage] || 'English'} />
         <Field label="Address" value={senior.address} />
         <Field label="Blood group" value={senior.bloodGroup} />
       </Card>
@@ -65,7 +65,7 @@ export default function SeniorProfileScreen() {
       <Card padding={SPACING.lg} style={styles.section}>
         <Text style={styles.sectionTitle}>Care preferences</Text>
         <Field label="Communication preference" value="Voice-first check-ins, confirm before saving" />
-        <Field label="Language" value={LANGUAGE_LABELS[senior.preferredLanguage] || 'Marathi'} />
+        <Field label="Language" value={LANGUAGE_LABELS[senior.preferredLanguage] || 'English'} />
         <Field label="Information sharing" value="Authorised family members only" />
         <Field label="Emergency sharing" value="Alert trusted contacts on request" />
       </Card>

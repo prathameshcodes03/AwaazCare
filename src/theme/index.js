@@ -108,14 +108,10 @@ export const ROLES = {
 }
 
 export const LANGUAGES = [
-  { code: 'mr', label: 'मराठी', english: 'Marathi' },
-  { code: 'hi', label: 'हिन्दी', english: 'Hindi' },
   { code: 'en', label: 'English', english: 'English' },
 ]
 
 export const LANGUAGE_LABELS = {
-  mr: 'मराठी',
-  hi: 'हिन्दी',
   en: 'English',
 }
 
