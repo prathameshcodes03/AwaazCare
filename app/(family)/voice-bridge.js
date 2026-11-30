@@ -6,22 +6,16 @@ import Card from '../../src/components/ui/Card'
 import Button from '../../src/components/ui/Button'
 import Chip from '../../src/components/ui/Chip'
 import PageHeader from '../../src/components/layout/PageHeader'
-import { COLORS, SPACING, RADIUS, TYPOGRAPHY, LANGUAGES, LANGUAGE_LABELS } from '../../src/theme'
+import { COLORS, SPACING, RADIUS, TYPOGRAPHY, LANGUAGE_LABELS } from '../../src/theme'
 import { formatRelative } from '../../src/utils/date'
 
-// Sample multilingual phrases for the simulated demo
+// Sample English phrases for the simulated demo (current prototype is English-only)
 const DEMO_PHRASES = [
-  { lang: 'mr', label: 'Marathi', text: 'आजी, तुमची अपॉइंटमेंट गुरुवारी सकाळी ११ वाजेला आहे.' },
-  { lang: 'hi', label: 'Hindi', text: 'आजी, आपकी अपॉइंटमेंट गुरुवार सुबह ११ बजे है।' },
   { lang: 'en', label: 'English', text: 'Aai, your appointment is Thursday at 11 AM.' },
 ]
 
 const TRANSLATIONS = {
-  // simple simulated translation table for the demo
-  'आजी, तुमची अपॉइंटमेंट गुरुवारी सकाळी ११ वाजेला आहे.':
-    'Aai, your appointment is Thursday at 11 AM.',
-  'आजी, आपकी अपॉइंटमेंट गुरुवार सुबह ११ बजे है।':
-    'Aai, your appointment is Thursday at 11 AM.',
+  // English-only prototype; simulated translation is a no-op passthrough.
   'Aai, your appointment is Thursday at 11 AM.': 'Aai, your appointment is Thursday at 11 AM.',
 }
 
@@ -56,7 +50,7 @@ export default function FamilyVoiceBridge() {
         translation,
         lang: sourceLang,
         timestamp: new Date().toISOString(),
-        seniorLang: 'mr',
+        seniorLang: 'en',
         seniorText: translation === original ? original : original, // simulated
       }
 
@@ -129,22 +123,7 @@ export default function FamilyVoiceBridge() {
           ))}
         </View>
 
-        {/* source language */}
-        <View style={styles.langSwitch}>
-          {LANGUAGES.map((l) => (
-            <Pressable
-              key={l.code}
-              onPress={() => setSourceLang(l.code)}
-              style={[styles.langOption, sourceLang === l.code && styles.langOptionActive]}
-            >
-              <Text style={[styles.langOptionText, sourceLang === l.code && styles.langOptionTextActive]}>
-                {l.label}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-
-        <TextInput
+<TextInput
           style={styles.input}
           placeholder="Type a message to send…"
           placeholderTextColor={COLORS.textMuted}

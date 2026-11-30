@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { useRouter } from 'expo-router'
 import { useAuth } from '../../src/contexts/AuthContext'
 import Screen from '../../src/components/ui/Screen'
 import Card from '../../src/components/ui/Card'
@@ -10,6 +11,9 @@ import { formatRelative } from '../../src/utils/date'
 
 export default function SeniorFamilyScreen() {
   const { data } = useAuth()
+  const router = useRouter()
+  const careTasks = data?.careTasks || []
+  const pendingCount = careTasks.filter((t) => t.status !== 'done').length
   const family = data?.familyMembers || []
   const messages = (data?.messages || [])
     .slice()
@@ -55,6 +59,20 @@ export default function SeniorFamilyScreen() {
         ) : (
           <Text style={styles.sharedText}>No shared updates yet.</Text>
         )}
+      </Card>
+
+      {/* Care Tasks from Family */}
+      <Card padding={SPACING.lg} style={styles.section}>
+        <View style={styles.taskHeaderRow}>
+          <Text style={styles.sectionTitle}>Care Tasks</Text>
+          {careTasks.length ? <Chip variant="green">{pendingCount} pending</Chip> : null}
+        </View>
+        <Text style={styles.sharedText} numberOfLines={2}>
+          {careTasks.length ? 'Follow-ups your family shared with you.' : 'No care tasks yet.'}
+        </Text>
+        <Pressable onPress={() => router.push('/(senior)/care-tasks')} style={styles.taskLink}>
+          <Text style={styles.taskLinkText}>View care tasks</Text>
+        </Pressable>
       </Card>
 
       {/* Recent messages */}
@@ -143,6 +161,9 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
     marginTop: SPACING.xs,
   },
+  taskHeaderRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: SPACING.sm },
+  taskLink: { paddingVertical: 8 },
+  taskLinkText: { fontFamily: TYPOGRAPHY.fontFamily, fontSize: TYPOGRAPHY.size.md, fontWeight: TYPOGRAPHY.weight.semibold, color: COLORS.deepForest, marginTop: SPACING.sm },
   messageRow: {
     borderTopWidth: 1,
     borderTopColor: COLORS.softSage,

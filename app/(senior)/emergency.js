@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Modal, Pressable, StyleSheet, Text, View, Linking } from 'react-native'
 import { useAuth } from '../../src/contexts/AuthContext'
 import Screen from '../../src/components/ui/Screen'
 import Card from '../../src/components/ui/Card'
@@ -112,6 +112,14 @@ export default function SeniorEmergencyScreen() {
                 Yes, trigger
               </Button>
             </View>
+            <Button
+              variant="outline"
+              fullWidth
+              onPress={() => Linking.openURL('tel:112')}
+              style={styles.call112}
+            >
+              Call 112 (real emergency services)
+            </Button>
           </Pressable>
         </Pressable>
       </Modal>
@@ -293,5 +301,9 @@ const styles = StyleSheet.create({
   },
   modalButton: {
     minWidth: 120,
+  },
+  call112: {
+    marginTop: SPACING.md,
+    borderColor: COLORS.mutedTerracotta,
   },
 })

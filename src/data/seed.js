@@ -11,7 +11,7 @@ export function seedSeniorWorkspace(name = 'Your name') {
     seniorProfile: {
       name,
       age: null,
-      preferredLanguage: 'mr',
+      preferredLanguage: 'en',
       address: '',
       bloodGroup: '',
       medicalConditions: [],
@@ -34,7 +34,7 @@ export function seedSeniorWorkspace(name = 'Your name') {
     messages: [],
     emergencyContacts: [],
     emergencyLog: [],
-    preferences: { language: 'mr' },
+    preferences: { language: 'en' },
   }
 }
 

@@ -4,9 +4,7 @@ import * as Speech from 'expo-speech'
 // Shows text regardless; speaks when a voice/platform supports it; never throws.
 
 export const TTS_LANGUAGES = {
-  en: 'en-IN',
-  hi: 'hi-IN',
-  mr: 'mr-IN',
+  en: 'en-IN', // current prototype is English-only
 }
 
 let currentlySpeaking = false

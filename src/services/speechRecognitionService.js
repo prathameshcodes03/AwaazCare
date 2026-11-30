@@ -45,15 +45,14 @@ function getNativeModule() {
 }
 
 export const SPEECH_LANGUAGES = {
-  en: 'en-IN',
-  hi: 'hi-IN',
-  mr: 'mr-IN',
+  en: 'en-IN', // current prototype is English-only
 }
 
 function speechLanguageFor(lang) {
   return SPEECH_LANGUAGES[lang] || SPEECH_LANGUAGES.en
 }
 export { speechLanguageFor }
+export const PROTOTYPE_LANGUAGE = 'en'
 
 // ---------------- web ----------------
 function getRecognitionCtor() {
